@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="在浏览器本地识别 PDF 中的澳洲地址，并替换为英国示例地址。" />
+    <title>AddressShift · PDF 澳洲地址替换</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="AddressShift 首页">
+        <span class="brand-mark" aria-hidden="true">A→UK</span>
+        <span>AddressShift</span>
+      </a>
+      <span class="header-badge"><span class="status-dot"></span>文件仅在本机处理</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">PDF ADDRESS CONVERTER</p>
+        <h1>把 PDF 里的澳洲地址，<br /><span>换成英国地址。</span></h1>
+        <p class="hero-copy">上传文本型 PDF，逐条确认识别结果，然后导出替换后的文件。原始页面会栅格化，旧地址不会残留在隐藏文本层。</p>
+        <div class="hero-tags" aria-label="功能特点">
+          <span>8 个州及领地</span><span>多行地址</span><span>本地导出</span><span>无需注册</span>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="PDF 地址替换工具">
+        <div class="step-heading"><span>01</span><div><h2>上传 PDF</h2><p>支持文本型 PDF，最大 30 MB</p></div></div>
+        <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="选择或拖放 PDF 文件">
+          <input id="pdf-input" type="file" accept="application/pdf,.pdf" hidden />
+          <div class="upload-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>拖放 PDF 到这里</h3>
+          <p>或者</p>
+          <button id="select-file" class="button primary" type="button">选择 PDF 文件</button>
+          <button id="sample-file" class="text-button" type="button">下载内置测试 PDF</button>
+        </div>
+
+        <div id="file-panel" class="file-panel" hidden>
+          <div class="file-icon" aria-hidden="true">PDF</div>
+          <div class="file-meta"><strong id="file-name"></strong><span id="file-details"></span></div>
+          <button id="reset-button" class="icon-button" type="button" aria-label="移除文件">×</button>
+        </div>
+        <div id="progress" class="progress" hidden><div id="progress-bar"></div></div>
+        <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="results" class="workspace results" hidden aria-label="识别结果">
+        <div class="step-heading"><span>02</span><div><h2>确认地址</h2><p>红框表示将被替换的区域，可取消勾选某一条</p></div></div>
+        <div class="result-summary">
+          <div><strong id="match-count">0</strong><span>处澳洲地址</span></div>
+          <div><strong id="page-count">0</strong><span>页文档</span></div>
+          <div><strong id="selected-count">0</strong><span>处待替换</span></div>
+        </div>
+        <div class="result-grid">
+          <div class="match-panel">
+            <div id="match-list" class="match-list"></div>
+            <div id="empty-state" class="empty-state" hidden>
+              <strong>没有检测到澳洲地址</strong>
+              <p>请确认 PDF 包含可提取文本，地址中含州名和四位邮编。扫描件需要先进行 OCR。</p>
+            </div>
+          </div>
+          <div class="preview-panel">
+            <div class="preview-toolbar">
+              <span id="preview-label">第 1 页</span>
+              <div><button id="previous-page" class="icon-button" type="button" aria-label="上一页">←</button><button id="next-page" class="icon-button" type="button" aria-label="下一页">→</button></div>
+            </div>
+            <canvas id="preview-canvas" aria-label="PDF 页面预览"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section id="replace-section" class="workspace" hidden aria-label="替换设置">
+        <div class="step-heading"><span>03</span><div><h2>替换并下载</h2><p>默认使用格式合法的合成英国示例地址</p></div></div>
+        <div class="notice"><strong>请注意</strong><span>自动生成的地址仅用于测试和演示，不保证真实存在或可投递。</span></div>
+        <label class="radio-row"><input type="radio" name="replacement-mode" value="synthetic" checked /><span><strong>自动选择示例地址</strong><small>同一原文始终得到同一替换结果</small></span></label>
+        <label class="radio-row"><input type="radio" name="replacement-mode" value="custom" /><span><strong>统一使用自定义英国地址</strong><small>替换所有已勾选的地址</small></span></label>
+        <textarea id="custom-address" rows="3" disabled aria-label="自定义英国地址">18 Rosewood Avenue, London NW1 7QA, United Kingdom</textarea>
+        <button id="process-button" class="button primary download-button" type="button">
+          <span>生成并下载替换后的 PDF</span><span aria-hidden="true">↓</span>
+        </button>
+        <a id="download-link" class="download-link" hidden>再次下载生成的 PDF</a>
+      </section>
+
+      <section class="details-section">
+        <details><summary>识别范围与隐私说明</summary><div class="details-content"><p>支持 NSW、VIC、QLD、SA、WA、TAS、NT、ACT 及对应全称，校验州与邮编数字范围是否匹配；支持街道地址、Unit/Level、PO Box、GPO Box、Locked Bag 和多行地址。</p><p>文件不会上传到服务器。导出时每页先转成图片，再覆盖白色区域并写入英国地址，因此原始文本层不会保留。输出页面中的其他文字也将不可选择。</p></div></details>
+        <details><summary>限制</summary><div class="details-content"><p>当前面向文本型 PDF，不直接识别纯扫描图片；复杂表格、多栏排版或缺少州名/邮编的地址可能需要人工核对。请务必在下载后检查版式和替换结果。</p></div></details>
+      </section>
+    </main>
+    <footer>AddressShift · 浏览器本地 PDF 处理 · <span>AU → UK</span></footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
